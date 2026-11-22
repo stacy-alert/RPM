@@ -125,38 +125,9 @@ a { color: inherit; }
   margin-bottom: 0.4rem;
 }
 
-.breed-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.breed-pill {
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.5rem 0.9rem;
-  min-height: 2.5rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: var(--card-bg);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.breed-pill:hover {
-  border-color: var(--green-600);
-}
-
-.breed-pill.active {
-  background: var(--green-900);
-  border-color: var(--green-900);
-  color: #ffffff;
-}
-
 .filter-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.75rem;
 }
 
@@ -183,15 +154,10 @@ a { color: inherit; }
   background-size: 1rem;
 }
 
-.breed-pill:focus-visible,
 .select-field select:focus-visible,
 .cac-link:focus-visible {
   outline: 3px solid var(--green-300);
   outline-offset: 2px;
-}
-
-@media (min-width: 36rem) {
-  .filter-row { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* ---------- Result count ---------- */

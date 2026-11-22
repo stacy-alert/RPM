@@ -17,6 +17,18 @@ just mean confidently wrong guesses. Treeing Walker Coonhound maps to the
 closest available label, "Walker hound", not an exact name match, so it
 displays as "Walker-type coonhound" rather than claiming precision we
 don't have.
+
+Expanded 2026-11-22 from 10 to 58 breeds, adding every remaining
+ImageNet-1k dog-breed class the owner wanted, minus the 2 pit-bull-type
+classes EXCLUDED_LABEL_SUBSTRINGS already hard-filters below. Every
+imagenet_labels string here was pulled verbatim from a real
+`ImageNetInfo().label_descriptions()` call (see topsecretproject/README.md),
+not retyped from memory -- a single mistyped character here silently
+zeroes that breed's score forever, which is exactly the kind of bug this
+project caught once already (see classifier.py's label-loading history).
+
+Note: ImageNet-1k's 118 dog-breed classes do NOT include Dachshund --
+there is no way to add it without swapping the underlying model.
 """
 
 TARGET_BREEDS = [
@@ -30,10 +42,59 @@ TARGET_BREEDS = [
     {"code": "GR", "display": "Golden Retriever", "imagenet_labels": ["golden retriever"]},
     {"code": "LR", "display": "Labrador Retriever", "imagenet_labels": ["Labrador retriever"]},
     {"code": "BG", "display": "Beagle", "imagenet_labels": ["beagle"]},
+    {"code": "AH", "display": "Afghan Hound", "imagenet_labels": ["Afghan hound, Afghan"]},
+    {"code": "BZ", "display": "Borzoi", "imagenet_labels": ["borzoi, Russian wolfhound"]},
+    {"code": "SK", "display": "Saluki", "imagenet_labels": ["Saluki, gazelle hound"]},
+    {"code": "IH", "display": "Ibizan Hound", "imagenet_labels": ["Ibizan hound, Ibizan Podenco"]},
+    {"code": "IW", "display": "Irish Wolfhound", "imagenet_labels": ["Irish wolfhound"]},
+    {"code": "SD", "display": "Scottish Deerhound", "imagenet_labels": ["Scottish deerhound, deerhound"]},
+    {"code": "IG", "display": "Italian Greyhound", "imagenet_labels": ["Italian greyhound"]},
+    {"code": "RR", "display": "Rhodesian Ridgeback", "imagenet_labels": ["Rhodesian ridgeback"]},
+    {"code": "WM", "display": "Weimaraner", "imagenet_labels": ["Weimaraner"]},
+    {"code": "VZ", "display": "Vizsla", "imagenet_labels": ["vizsla, Hungarian pointer"]},
+    {"code": "CBR", "display": "Chesapeake Bay Retriever", "imagenet_labels": ["Chesapeake Bay retriever"]},
+    {"code": "CCR", "display": "Curly-Coated Retriever", "imagenet_labels": ["curly-coated retriever"]},
+    {"code": "IS", "display": "Irish Setter", "imagenet_labels": ["Irish setter, red setter"]},
+    {"code": "GDS", "display": "Gordon Setter", "imagenet_labels": ["Gordon setter"]},
+    {"code": "BRS", "display": "Brittany Spaniel", "imagenet_labels": ["Brittany spaniel"]},
+    {"code": "IWS", "display": "Irish Water Spaniel", "imagenet_labels": ["Irish water spaniel"]},
+    {"code": "KV", "display": "Kuvasz", "imagenet_labels": ["kuvasz"]},
+    {"code": "KM", "display": "Komondor", "imagenet_labels": ["komondor"]},
+    {"code": "TM", "display": "Tibetan Mastiff", "imagenet_labels": ["Tibetan mastiff"]},
+    {"code": "GRN", "display": "Groenendael", "imagenet_labels": ["groenendael"]},
+    {"code": "BRD", "display": "Briard", "imagenet_labels": ["briard"]},
+    {"code": "BDF", "display": "Bouvier des Flandres", "imagenet_labels": ["Bouvier des Flandres, Bouviers des Flandres"]},
+    {"code": "GSZ", "display": "Giant Schnauzer", "imagenet_labels": ["giant schnauzer"]},
+    {"code": "SSZ", "display": "Standard Schnauzer", "imagenet_labels": ["standard schnauzer"]},
+    {"code": "GSM", "display": "Greater Swiss Mountain Dog", "imagenet_labels": ["Greater Swiss Mountain dog"]},
+    {"code": "APZ", "display": "Appenzeller", "imagenet_labels": ["Appenzeller"]},
+    {"code": "ENT", "display": "Entlebucher", "imagenet_labels": ["EntleBucher"]},
+    {"code": "OES", "display": "Old English Sheepdog", "imagenet_labels": ["Old English sheepdog, bobtail"]},
+    {"code": "SY", "display": "Samoyed", "imagenet_labels": ["Samoyed, Samoyede"]},
+    {"code": "SB", "display": "Saint Bernard", "imagenet_labels": ["Saint Bernard, St Bernard"]},
+    {"code": "DL", "display": "Dalmatian", "imagenet_labels": ["dalmatian, coach dog, carriage dog"]},
+    {"code": "AT", "display": "Airedale Terrier", "imagenet_labels": ["Airedale, Airedale terrier"]},
+    {"code": "KBT", "display": "Kerry Blue Terrier", "imagenet_labels": ["Kerry blue terrier"]},
+    {"code": "IT", "display": "Irish Terrier", "imagenet_labels": ["Irish terrier"]},
+    {"code": "LT", "display": "Lakeland Terrier", "imagenet_labels": ["Lakeland terrier"]},
+    {"code": "WFT", "display": "Wire-Haired Fox Terrier", "imagenet_labels": ["wire-haired fox terrier"]},
+    {"code": "SLT", "display": "Sealyham Terrier", "imagenet_labels": ["Sealyham terrier, Sealyham"]},
+    {"code": "SCT", "display": "Scottish Terrier", "imagenet_labels": ["Scotch terrier, Scottish terrier, Scottie"]},
+    {"code": "DDT", "display": "Dandie Dinmont Terrier", "imagenet_labels": ["Dandie Dinmont, Dandie Dinmont terrier"]},
+    {"code": "BLT", "display": "Bedlington Terrier", "imagenet_labels": ["Bedlington terrier"]},
+    {"code": "BJ", "display": "Basenji", "imagenet_labels": ["basenji"]},
+    {"code": "SP", "display": "Schipperke", "imagenet_labels": ["schipperke"]},
+    {"code": "MH", "display": "Mexican Hairless (Xoloitzcuintli)", "imagenet_labels": ["Mexican hairless"]},
+    {"code": "NE", "display": "Norwegian Elkhound", "imagenet_labels": ["Norwegian elkhound, elkhound"]},
+    {"code": "OH", "display": "Otterhound", "imagenet_labels": ["otterhound, otter hound"]},
+    {"code": "AP", "display": "Affenpinscher", "imagenet_labels": ["affenpinscher, monkey pinscher, monkey dog"]},
+    {"code": "BXG", "display": "Brussels Griffon", "imagenet_labels": ["Brabancon griffon"]},
+    {"code": "PK", "display": "Pekinese", "imagenet_labels": ["Pekinese, Pekingese, Peke"]},
 ]
 
 # Dropped per owner decision 2026-10-22 (no clean ImageNet-1k match):
 #   Australian Shepherd, Australian Cattle Dog
+# Dachshund: not an ImageNet-1k class at all; no label exists to add.
 
 # Any ImageNet label containing one of these substrings (case-insensitive)
 # is hard-filtered out of every classifier result before anything downstream

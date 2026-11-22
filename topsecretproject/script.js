@@ -2,7 +2,6 @@
   "use strict";
 
   let allDogs = [];
-  let activeBreed = "";
 
   function pct(confidence) {
     return Math.round(confidence * 100) + "%";
@@ -52,6 +51,7 @@
   }
 
   function render() {
+    const breed = document.getElementById("filter-breed").value;
     const minConfidence = parseFloat(document.getElementById("filter-confidence").value);
     const sex = document.getElementById("filter-sex").value;
     const age = document.getElementById("filter-age").value;
@@ -60,7 +60,7 @@
     const filtered = allDogs.filter(dog => {
       const match = primaryMatch(dog);
       if (!match) return false;
-      if (activeBreed && match.display !== activeBreed) return false;
+      if (breed && match.display !== breed) return false;
       if (!match.confirmed && match.confidence < minConfidence) return false;
       if (sex && dog.sex !== sex) return false;
       if (age && dog.age !== age) return false;
@@ -150,25 +150,6 @@
     });
   }
 
-  function createBreedPill(value, label) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "breed-pill";
-    btn.textContent = label;
-    btn.dataset.breed = value;
-    btn.setAttribute("aria-pressed", value === activeBreed ? "true" : "false");
-    btn.addEventListener("click", () => {
-      activeBreed = value;
-      document.querySelectorAll(".breed-pill").forEach(p => {
-        const isActive = p === btn;
-        p.classList.toggle("active", isActive);
-        p.setAttribute("aria-pressed", isActive ? "true" : "false");
-      });
-      render();
-    });
-    return btn;
-  }
-
   function initFilters() {
     const breeds = new Set();
     const sexes = new Set();
@@ -182,15 +163,7 @@
       if (dog.size) sizes.add(dog.size);
     });
 
-    const pillsContainer = document.getElementById("filter-breed-pills");
-    pillsContainer.innerHTML = "";
-    const allPill = createBreedPill("", "All breeds");
-    allPill.classList.add("active");
-    pillsContainer.appendChild(allPill);
-    Array.from(breeds).sort().forEach(breed => {
-      pillsContainer.appendChild(createBreedPill(breed, breed));
-    });
-
+    populateSelect(document.getElementById("filter-breed"), Array.from(breeds).sort());
     populateSelect(document.getElementById("filter-sex"), Array.from(sexes).sort());
     populateSelect(document.getElementById("filter-age"), Array.from(ages).sort());
     populateSelect(document.getElementById("filter-size"), Array.from(sizes).sort());

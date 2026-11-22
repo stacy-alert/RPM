@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -34,12 +34,13 @@
   <p class="data-as-of" id="data-as-of" hidden></p>
 
   <section class="filters-panel" id="filters" aria-label="Filter dogs">
-    <div class="filter-group">
-      <span class="filter-label">Looks like</span>
-      <div class="breed-pills" id="filter-breed-pills" role="group" aria-label="Filter by breed"></div>
-    </div>
-
     <div class="filter-row">
+      <label class="select-field">
+        <span class="filter-label">Looks like</span>
+        <select name="breed" id="filter-breed">
+          <option value="">All breeds</option>
+        </select>
+      </label>
       <label class="select-field">
         <span class="filter-label">Min. confidence</span>
         <select name="confidence" id="filter-confidence">
@@ -133,6 +134,6 @@
   </article>
 </template>
 
-<script src="script.js?v=2"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>
