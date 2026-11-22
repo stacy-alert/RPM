@@ -162,10 +162,82 @@ a { color: inherit; }
   background-size: 1rem;
 }
 
+.select-field input {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card-bg);
+  color: var(--ink);
+}
+
 .select-field select:focus-visible,
-.cac-link:focus-visible {
+.select-field input:focus-visible,
+.cac-link:focus-visible,
+.alert-submit:focus-visible {
   outline: 3px solid var(--green-300);
   outline-offset: 2px;
+}
+
+/* ---------- Breed alert signup ---------- */
+
+.alert-panel {
+  background: var(--green-100);
+  border: 1px solid var(--green-300);
+  border-radius: 14px;
+  padding: 1rem;
+  margin: 0 0 0.9rem;
+}
+
+.alert-text h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  color: var(--green-900);
+}
+
+.alert-text p {
+  margin: 0 0 0.75rem;
+  color: var(--green-900);
+  font-size: 0.88rem;
+}
+
+.alert-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.alert-submit {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--green-900);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.alert-submit:hover {
+  background: var(--green-700);
+}
+
+.alert-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.alert-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green-900);
 }
 
 /* ---------- Result count ---------- */

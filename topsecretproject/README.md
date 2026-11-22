@@ -51,6 +51,17 @@ instead; there is no hotlinking fallback. See `main.py`'s
 `_photo_extension()`/photo-hosting block and `ftp_sync.upload_binary()`/
 `ensure_dir()`.
 
+**Breed alerts (2026-11-22): the first PII this project collects about
+its own visitors, not about CAC's dogs.** Everything above is about
+minimizing exposure of CAC's content; this is a different category --
+real people's email addresses, submitted voluntarily through a form. It
+gets the same privacy discipline as everything else: stored only in the
+private directory (`subscriptions.json`, never public, never committed),
+and never sent an alert without double opt-in -- `subscribe.php` only
+creates an *unconfirmed* entry and emails a confirm link; nothing goes
+to that address until they click it, and every email includes a working
+unsubscribe link. See "Breed alert subscriptions" below for the mechanics.
+
 ## How CAC's site actually works (confirmed against real saved HTML)
 
 CAC's listing (`/adopt/dogs/`) runs on the PetMatchPro WordPress plugin.
@@ -204,6 +215,49 @@ descs = ImageNetInfo().label_descriptions()
 If nothing comes back, that breed has no clean match in this model's
 label set (this is why Australian Shepherd and Australian Cattle Dog
 were dropped) — don't force a near-miss label onto it.
+
+## Breed alert subscriptions
+
+A visitor enters an email and picks a breed (the "Get notified" panel,
+populated from `breeds.json` — every configured breed, not just ones
+currently listed) and gets emailed once a dog matching that breed newly
+appears.
+
+**Signup (`topsecretproject/subscribe.php`):** validates the email and
+checks the breed against `breeds.json`'s own list (never trusts the
+request), then writes an *unconfirmed* entry to `subscriptions.json` in
+the private directory and emails a confirm link. Re-submitting the same
+email+breed before confirming resends the same confirm link (same
+token, no duplicate); re-submitting after confirming is a silent no-op.
+Nothing is ever sent to a subscriber until they click confirm.
+
+**Confirm/unsubscribe (`topsecretproject/manage-subscription.php`):** a
+single GET endpoint, `?token=...&action=confirm` or `&action=unsubscribe`.
+Confirming flips `confirmed: true`; unsubscribing deletes the entry
+outright. A used or unknown token always reads as "invalid or already
+used" — it never reveals whether a given email/breed combination exists.
+
+**Sending the alert (`.github/pipeline/main.py` + `notify.py`):** every
+run, after publishing, computes which reference codes are newly in
+`lookup.json` that weren't there last run (a dog can only make this
+transition once — from absent to present — so this never re-notifies
+about a dog that's been listed for a while) and emails every *confirmed*
+subscriber whose breed is anywhere in that dog's `looks_like` matches
+(primary or secondary). Uses the same `BLUEHOST_SMTP_*` secrets as
+everything else, sent directly via Python's stdlib `smtplib` (not
+PHPMailer — this runs in the GitHub Actions job, not on the PHP server),
+with the same port-465-is-SMTPS/port-587-is-STARTTLS logic as the PHP
+side. If `BLUEHOST_SMTP_USERNAME`/`PASSWORD` aren't set, this step is
+skipped entirely — same optional-by-default pattern as the inquiry form.
+
+`subscriptions.json` lives only in the private directory — same
+protections as `lookup.json` (FTP-only, `.htaccess`-denied, never
+committed). One gotcha already caught and fixed: PHP's `json_encode()`
+serializes an empty array as `[]`, which Python's `json.loads()` turns
+into a list, not a dict — `notify.py`'s `.values()` call would crash on
+that. Both PHP files use `JSON_FORCE_OBJECT` to avoid writing `[]` in
+the first place, and `main.py` also defensively re-coerces to `{}` if it
+ever sees a non-dict, belt and suspenders.
 
 ## Editing overrides
 

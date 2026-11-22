@@ -169,6 +169,51 @@
     populateSelect(document.getElementById("filter-size"), Array.from(sizes).sort());
   }
 
+  function initBreedAlertForm() {
+    fetch("breeds.json", { cache: "no-store" })
+      .then(r => r.json())
+      .then(data => {
+        const select = document.getElementById("alert-breed");
+        (data.breeds || [])
+          .slice()
+          .sort((a, b) => a.display.localeCompare(b.display))
+          .forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = b.display;
+            opt.textContent = b.display;
+            select.appendChild(opt);
+          });
+      })
+      .catch(() => {});
+
+    document.getElementById("alert-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const form = event.target;
+      const status = document.getElementById("alert-status");
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      status.hidden = false;
+      status.textContent = "Sending...";
+
+      fetch("subscribe.php", { method: "POST", body: new FormData(form) })
+        .then(r => r.json())
+        .then(result => {
+          if (result.ok) {
+            status.textContent = "Check your email to confirm the alert.";
+            form.reset();
+          } else {
+            status.textContent = result.error || "Something went wrong. Try again.";
+          }
+        })
+        .catch(() => {
+          status.textContent = "Network error. Try again.";
+        })
+        .finally(() => {
+          submitButton.disabled = false;
+        });
+    });
+  }
+
   function init() {
     fetch("dogs.json", { cache: "no-store" })
       .then(r => r.json())
@@ -192,6 +237,7 @@
       });
 
     document.getElementById("filters").addEventListener("change", render);
+    initBreedAlertForm();
   }
 
   document.addEventListener("DOMContentLoaded", init);

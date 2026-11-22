@@ -17,9 +17,11 @@ implicit TLS on port 465 (Bluehost's own documented SMTP settings) unless
 overridden — see README for why port 465 needs SMTPS, not STARTTLS.
 """
 
+import json
 import os
 
 import ftp_sync
+from breeds import TARGET_BREEDS
 
 ftp_sync.require_env(
     "BLUEHOST_FTP_SERVER", "BLUEHOST_FTP_USERNAME", "BLUEHOST_FTP_PASSWORD", "BLUEHOST_FTP_DIR",
@@ -60,6 +62,16 @@ def main():
         ]
     config_lines.append("")
     ftp_sync.upload_text(PUBLIC_REMOTE_DIR, "config.php", "\n".join(config_lines))
+
+    # Published so the "Get notified" form can offer every configured
+    # breed, not just ones currently matched by a listed dog -- the whole
+    # point is to alert on a breed that ISN'T there yet. subscribe.php
+    # also uses this as its server-side allowlist of valid breed names.
+    breeds_json = json.dumps(
+        {"breeds": [{"code": b["code"], "display": b["display"]} for b in TARGET_BREEDS]},
+        indent=2,
+    )
+    ftp_sync.upload_text(PUBLIC_REMOTE_DIR, "breeds.json", breeds_json)
 
     if MAIL_CONFIGURED:
         print("Server config deployed (noindex header only, no auth). Email inquiries: configured.")

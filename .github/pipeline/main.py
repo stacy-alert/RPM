@@ -18,6 +18,7 @@ from scraper import load_config, fetch_shelter, download_photos, fast_get, Shelt
 from classifier import classify_dog
 from dataset import build_datasets, build_dogs_json
 import ftp_sync
+import notify
 import requests
 
 logging.basicConfig(level=logging.INFO)
@@ -33,6 +34,10 @@ ftp_sync.require_env(
 PUBLIC_REMOTE_DIR = os.environ["BLUEHOST_FTP_DIR"] + "/topsecretproject"
 PRIVATE_REMOTE_DIR = os.environ.get("BLUEHOST_PRIVATE_DIR") or ftp_sync.DEFAULT_PRIVATE_DIRNAME
 PHOTOS_REMOTE_DIR = PUBLIC_REMOTE_DIR + "/photos"
+
+SMTP_HOST = os.environ.get("SMTP_HOST") or "rpmhabitatconservation.org"
+SMTP_PORT = int(os.environ.get("SMTP_PORT") or "465")
+MAIL_CONFIGURED = bool(os.environ.get("SMTP_USERNAME") and os.environ.get("SMTP_PASSWORD"))
 
 _CONTENT_TYPE_EXT = {
     "image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png",
@@ -156,6 +161,25 @@ def main():
     if list_fetched_at:
         # Tells the hourly check (check_new_data.py) this list is done.
         ftp_sync.upload_text(PRIVATE_REMOTE_DIR, "last_processed.txt", list_fetched_at.isoformat())
+
+    # Breed alerts: email confirmed subscribers (topsecretproject/subscribe.php
+    # + manage-subscription.php) about dogs that are new in THIS run's
+    # lookup.json vs. the previous one -- never re-notifies about a dog that
+    # was already published before, since it only ever transitions from
+    # absent to present once.
+    if MAIL_CONFIGURED:
+        newly_appeared_codes = set(new_lookup) - set(existing_lookup)
+        newly_appeared_dogs = [d for d in public_dogs if d["reference_code"] in newly_appeared_codes]
+        if newly_appeared_dogs:
+            subs_raw = ftp_sync.download_text(PRIVATE_REMOTE_DIR, "subscriptions.json")
+            subscriptions = json.loads(subs_raw) if subs_raw else {}
+            if not isinstance(subscriptions, dict):
+                subscriptions = {}  # defensive: an empty PHP array can round-trip as JSON `[]`
+            sent = notify.send_breed_alerts(
+                newly_appeared_dogs, subscriptions, SMTP_HOST, SMTP_PORT,
+                os.environ["SMTP_USERNAME"], os.environ["SMTP_PASSWORD"],
+            )
+            log.info("Breed alerts: %d newly-appeared dog(s), %d email(s) sent.", len(newly_appeared_dogs), sent)
 
 
 if __name__ == "__main__":
