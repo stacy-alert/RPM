@@ -24,6 +24,14 @@
 
 * { box-sizing: border-box; }
 
+/* Use this class (not the `hidden` attribute) to hide/show any element
+   whose own rule sets `display`: an author rule with equal-or-higher
+   specificity beats the browser's default `[hidden] { display: none }`,
+   which silently un-hides a "hidden" element and has already caused two
+   real bugs in this file (the photo and its placeholder both staying
+   visible at once). `!important` makes this always win instead. */
+.is-hidden { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -209,10 +217,6 @@ a { color: inherit; }
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.card-photo .photo-img[hidden] {
-  display: none;
 }
 
 .card-photo .photo-placeholder {

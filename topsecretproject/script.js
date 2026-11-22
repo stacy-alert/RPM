@@ -89,13 +89,13 @@
       if (dog.photo_url) {
         photoImg.addEventListener("error", function onPhotoError() {
           photoImg.removeEventListener("error", onPhotoError);
-          photoImg.hidden = true;
-          photoPlaceholder.hidden = false;
+          photoImg.classList.add("is-hidden");
+          photoPlaceholder.classList.remove("is-hidden");
         });
         photoImg.src = dog.photo_url;
         photoImg.alt = dog.name ? dog.name + "'s photo" : "";
-        photoImg.hidden = false;
-        photoPlaceholder.hidden = true;
+        photoImg.classList.remove("is-hidden");
+        photoPlaceholder.classList.add("is-hidden");
       }
 
       node.querySelector(".card-breed-label").textContent = match.display;
