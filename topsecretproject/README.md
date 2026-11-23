@@ -163,6 +163,13 @@ All three are fully optional: if any is missing, the run does not fail —
 did, and `ask-about-dog.php` returns a clean "not available" response
 instead of erroring. The dog list deploys either way.
 
+Two separate flags gate this, not one (fixed 2026-11-23 — see "Breed
+alert subscriptions" below for the bug this caused): `SMTP_CONFIGURED`
+needs only `BLUEHOST_SMTP_USERNAME`/`PASSWORD` and covers anything that
+emails a *visitor* (breed alerts); `MAIL_CONFIGURED` additionally needs
+`NOTIFY_EMAIL_TO` and covers anything that emails the *site owner*
+("Ask about this dog" inquiries).
+
 Optional overrides, only needed if the defaults are ever wrong:
 
 | Secret | Default if unset |
@@ -258,6 +265,16 @@ into a list, not a dict — `notify.py`'s `.values()` call would crash on
 that. Both PHP files use `JSON_FORCE_OBJECT` to avoid writing `[]` in
 the first place, and `main.py` also defensively re-coerces to `{}` if it
 ever sees a non-dict, belt and suspenders.
+
+A second bug, caught 2026-11-23 from a real failed signup: `subscribe.php`
+originally gated on `MAIL_CONFIGURED`, which also requires
+`NOTIFY_EMAIL_TO` — a secret this endpoint never actually uses, since it
+only ever emails the visitor's own address. With `NOTIFY_EMAIL_TO` unset,
+every signup 503'd with "Breed alerts are not available right now" even
+though SMTP itself was working fine. Fixed by splitting into
+`SMTP_CONFIGURED` (what `subscribe.php` actually needs) and
+`MAIL_CONFIGURED` (what `ask-about-dog.php` needs) — see "Required GitHub
+repository secrets" above.
 
 ## Editing overrides
 

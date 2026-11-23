@@ -20,7 +20,10 @@ function respond(bool $ok, string $error = ''): void {
     exit;
 }
 
-if (!defined('MAIL_CONFIGURED') || !MAIL_CONFIGURED) {
+// SMTP_CONFIGURED, not MAIL_CONFIGURED: this endpoint only ever emails the
+// visitor's own address, never NOTIFY_EMAIL_TO, so it shouldn't depend on
+// that being set -- see deploy_server_files.py for why the two flags exist.
+if (!defined('SMTP_CONFIGURED') || !SMTP_CONFIGURED) {
     http_response_code(503);
     respond(false, 'Breed alerts are not available right now.');
 }

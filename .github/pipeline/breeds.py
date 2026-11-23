@@ -27,6 +27,13 @@ not retyped from memory -- a single mistyped character here silently
 zeroes that breed's score forever, which is exactly the kind of bug this
 project caught once already (see classifier.py's label-loading history).
 
+Revised 2026-11-23 per owner request: dropped Italian Greyhound, Mexican
+Hairless (Xoloitzcuintli), and Weimaraner; added Belgian Malinois
+(ImageNet-1k label "malinois", verified the same way). Blue Heeler
+(Australian Cattle Dog) was requested too but could not be added -- see
+the dropped-breeds note below, it's the same "no ImageNet-1k class"
+limitation as Australian Shepherd.
+
 Note: ImageNet-1k's 118 dog-breed classes do NOT include Dachshund --
 there is no way to add it without swapping the underlying model.
 """
@@ -48,9 +55,7 @@ TARGET_BREEDS = [
     {"code": "IH", "display": "Ibizan Hound", "imagenet_labels": ["Ibizan hound, Ibizan Podenco"]},
     {"code": "IW", "display": "Irish Wolfhound", "imagenet_labels": ["Irish wolfhound"]},
     {"code": "SD", "display": "Scottish Deerhound", "imagenet_labels": ["Scottish deerhound, deerhound"]},
-    {"code": "IG", "display": "Italian Greyhound", "imagenet_labels": ["Italian greyhound"]},
     {"code": "RR", "display": "Rhodesian Ridgeback", "imagenet_labels": ["Rhodesian ridgeback"]},
-    {"code": "WM", "display": "Weimaraner", "imagenet_labels": ["Weimaraner"]},
     {"code": "VZ", "display": "Vizsla", "imagenet_labels": ["vizsla, Hungarian pointer"]},
     {"code": "CBR", "display": "Chesapeake Bay Retriever", "imagenet_labels": ["Chesapeake Bay retriever"]},
     {"code": "CCR", "display": "Curly-Coated Retriever", "imagenet_labels": ["curly-coated retriever"]},
@@ -84,16 +89,18 @@ TARGET_BREEDS = [
     {"code": "BLT", "display": "Bedlington Terrier", "imagenet_labels": ["Bedlington terrier"]},
     {"code": "BJ", "display": "Basenji", "imagenet_labels": ["basenji"]},
     {"code": "SP", "display": "Schipperke", "imagenet_labels": ["schipperke"]},
-    {"code": "MH", "display": "Mexican Hairless (Xoloitzcuintli)", "imagenet_labels": ["Mexican hairless"]},
     {"code": "NE", "display": "Norwegian Elkhound", "imagenet_labels": ["Norwegian elkhound, elkhound"]},
     {"code": "OH", "display": "Otterhound", "imagenet_labels": ["otterhound, otter hound"]},
     {"code": "AP", "display": "Affenpinscher", "imagenet_labels": ["affenpinscher, monkey pinscher, monkey dog"]},
     {"code": "BXG", "display": "Brussels Griffon", "imagenet_labels": ["Brabancon griffon"]},
     {"code": "PK", "display": "Pekinese", "imagenet_labels": ["Pekinese, Pekingese, Peke"]},
+    {"code": "BM", "display": "Belgian Malinois", "imagenet_labels": ["malinois"]},
 ]
 
 # Dropped per owner decision 2026-10-22 (no clean ImageNet-1k match):
-#   Australian Shepherd, Australian Cattle Dog
+#   Australian Shepherd, Australian Cattle Dog (incl. "Blue Heeler", the same
+#   breed under its common nickname -- requested again 2026-11-23, still no
+#   match)
 # Dachshund: not an ImageNet-1k class at all; no label exists to add.
 
 # Any ImageNet label containing one of these substrings (case-insensitive)
