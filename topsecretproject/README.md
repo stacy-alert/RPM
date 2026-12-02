@@ -293,6 +293,32 @@ counts, which name codes but never names/IDs/URLs):
 label (no percentage shown, since it's not a guess anymore).
 `hidden: true` removes the dog from `dogs.json` entirely.
 
+## dogs.json served stale for days despite real re-uploads
+
+Caught 2026-12-02: the owner saw the same "updated" timestamp for two full
+days. The pipeline logs for every run in between showed real, successful
+uploads (`ftp_sync` logs the server-reported path after every `CWD`, and
+it matched every time) — so this wasn't the pipeline silently writing to
+the wrong place, and it wasn't the browser's own cache either (`dogs.json`
+is fetched with `cache: "no-store"`, and fetching the URL directly, in a
+fresh context, still returned the stale copy). That points at some
+caching layer between Bluehost and the visitor that doesn't revalidate
+against the origin file on its own — which one, specifically, wasn't
+confirmed from this environment (no access to the live site or Bluehost's
+control panel). Fix: `deploy_server_files.py` now also writes a
+`Cache-Control: no-store` header for `*.json` in `.htaccess`, which any
+standards-compliant cache (browser or proxy) should honor. If the site is
+still stale after this deploys, check cPanel / any CDN in front of the
+domain for a caching feature ("Website Accelerator", LiteSpeed Cache,
+Cloudflare, etc.) and purge or disable it for this path — that header
+can't override a cache that ignores origin headers entirely.
+
+The photo files themselves are unaffected by any of this: a direct fetch
+of a photo URL from a stale `dogs.json` entry loaded fine, so photos ARE
+being hosted and served correctly. If the page still shows paw-icon
+placeholders once `dogs.json` itself is confirmed fresh, that's a
+separate, front-end bug — not a missing-file problem.
+
 ## Rotating keys
 
 Bluehost FTP / SMTP passwords: change them in cPanel, update the matching

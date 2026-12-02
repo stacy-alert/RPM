@@ -48,7 +48,22 @@ def php_str(value: str) -> str:
 def main():
     private_absolute_path = ftp_sync.ensure_private_dir()
 
-    htaccess_content = 'Header set X-Robots-Tag "noindex, nofollow"\n'
+    # Cache-Control on the JSON files specifically: caught 2026-12-02 --
+    # dogs.json kept serving a run from days earlier even though later runs
+    # genuinely re-uploaded it (confirmed via FTP logs showing the correct
+    # server-reported path each time) and even a direct, uncached-looking
+    # fetch of the URL still got the stale copy. Apache sends no explicit
+    # Cache-Control of its own, so without this, some caching layer between
+    # Bluehost and the visitor (exact one unconfirmed) was free to hold onto
+    # an old response indefinitely. script.js's `cache: "no-store"` on its
+    # own fetch() only governs the browser's own cache, not anything
+    # upstream of it, so it already couldn't have fixed this by itself.
+    htaccess_content = (
+        'Header set X-Robots-Tag "noindex, nofollow"\n'
+        '<FilesMatch "\\.json$">\n'
+        'Header set Cache-Control "no-store, max-age=0, must-revalidate"\n'
+        '</FilesMatch>\n'
+    )
     ftp_sync.upload_text(PUBLIC_REMOTE_DIR, ".htaccess", htaccess_content)
 
     config_lines = [
