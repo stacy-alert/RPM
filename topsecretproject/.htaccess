@@ -1,0 +1,4 @@
+# The dog matcher moved to its own site (2026-12-09). Send every old
+# address, including old breed-alert confirm/unsubscribe links (query
+# string is kept), to the same page on dogmatcher.org.
+RedirectMatch 301 ^/topsecretproject/?(.*)$ https://dogmatcher.org/$1
